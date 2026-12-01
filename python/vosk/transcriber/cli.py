@@ -60,7 +60,7 @@ def main():
         list_languages()
         return
 
-    if args.model is None:
+    if args.server is None and args.model is None:
         try:
             response = requests.get(MODEL_LIST_URL, timeout=10)
             languages = {model["lang"] for model in response.json()}
