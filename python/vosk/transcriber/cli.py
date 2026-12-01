@@ -13,8 +13,8 @@ from vosk.transcriber.transcriber import Transcriber
 parser = argparse.ArgumentParser(
         description = "Transcribe audio file and save result in selected format")
 parser.add_argument(
-        "--model", "-m", type=str,
-        help="model path")
+        "--model", "-m", type=str, metavar="MODEL_DIR",
+        help="path to an extracted local model directory")
 parser.add_argument(
         "--server", "-s", type=str,
         help="use server for recognition. For example ws://localhost:2700")

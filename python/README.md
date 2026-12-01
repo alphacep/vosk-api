@@ -18,6 +18,23 @@ transcription for lectures and interviews.
 Vosk scales from small devices like Raspberry Pi or Android smartphone to
 big clusters.
 
+# Transcribe a file with a local model
+
+Install the Python package and make sure `ffmpeg` is available on your `PATH`:
+
+```sh
+python -m pip install vosk
+ffmpeg -version
+```
+
+Download an archive for your language from the [Vosk model list](https://alphacephei.com/vosk/models)
+and extract it. Pass the extracted directory to `--model`. Replace the model
+and audio paths below with your own if they differ:
+
+```sh
+vosk-transcriber --model ./vosk-model-small-en-us-0.15 --input recording.mp3 --output transcript.txt
+```
+
 # Documentation
 
 For installation instructions, examples and documentation visit [Vosk
