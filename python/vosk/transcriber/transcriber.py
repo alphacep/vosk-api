@@ -18,7 +18,11 @@ SAMPLE_RATE = 16000.0
 class Transcriber:
 
     def __init__(self, args):
-        self.model = Model(model_path=args.model, model_name=args.model_name, lang=args.lang)
+        self.model = None
+        if args.server is None:
+            self.model = Model(
+                model_path=args.model, model_name=args.model_name, lang=args.lang
+            )
         self.args = args
         self.queue = Queue()
 
