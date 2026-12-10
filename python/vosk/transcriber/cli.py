@@ -40,8 +40,8 @@ parser.add_argument(
         "--output-type", "-t", default="txt", type=str,
         help="optional arg output data type")
 parser.add_argument(
-        "--tasks", "-ts", default=10, type=int,
-        help="number of parallel recognition tasks")
+        "--tasks", "-ts", type=int,
+        help="number of parallel recognition tasks (default: CPU count locally, 10 on server)")
 parser.add_argument(
         "--log-level", default="INFO",
         help="logging level")
@@ -49,6 +49,8 @@ parser.add_argument(
 def main():
 
     args = parser.parse_args()
+    if args.tasks is not None and args.tasks < 1:
+        parser.error("--tasks must be a positive integer")
     log_level = args.log_level.upper()
     logging.getLogger().setLevel(log_level)
 
