@@ -191,11 +191,12 @@ class Transcriber:
     async def process_task_list_server(self, task_list):
         for x in task_list:
             self.queue.put(x)
-        workers = [asyncio.create_task(self.server_worker()) for i in range(self.args.tasks)]
+        worker_count = 10 if self.args.tasks is None else self.args.tasks
+        workers = [asyncio.create_task(self.server_worker()) for i in range(worker_count)]
         await asyncio.gather(*workers)
 
     def process_task_list_pool(self, task_list):
-        with Pool() as pool:
+        with Pool(processes=self.args.tasks) as pool:
             pool.map(self.pool_worker, task_list)
 
     def process_task_list(self, task_list):
