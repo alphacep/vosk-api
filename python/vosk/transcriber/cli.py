@@ -37,7 +37,7 @@ parser.add_argument(
         "--output", "-o", default="", type=str,
         help="optional output filename path")
 parser.add_argument(
-        "--output-type", "-t", default="txt", type=str,
+        "--output-type", "-t", default="txt", type=str, choices=["txt", "srt", "json"],
         help="optional arg output data type")
 parser.add_argument(
         "--tasks", "-ts", type=int,
@@ -79,7 +79,7 @@ def main():
         sys.exit(1)
 
     if not Path(args.input).exists():
-        logging.info("File/folder {args.input} does not exist, "\
+        logging.info(f"File/folder {args.input} does not exist, "\
             "please specify an existing file/directory")
         sys.exit(1)
 
