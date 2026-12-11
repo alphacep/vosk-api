@@ -116,8 +116,11 @@ class Transcriber:
         return processed_result
 
     def resample_ffmpeg(self, infile):
-        cmd = shlex.split("ffmpeg -nostdin -loglevel quiet "
-                "-i \'{}\' -ar {} -ac 1 -f s16le -".format(str(infile), SAMPLE_RATE))
+        cmd = [
+            "ffmpeg", "-nostdin", "-loglevel", "quiet",
+            "-i", str(infile), "-ar", str(SAMPLE_RATE),
+            "-ac", "1", "-f", "s16le", "-",
+        ]
         stream = subprocess.Popen(cmd, stdout=subprocess.PIPE)
         return stream
 
