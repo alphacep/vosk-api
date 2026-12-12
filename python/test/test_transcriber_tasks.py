@@ -52,3 +52,14 @@ class TranscriberTasksTest(unittest.TestCase):
                     main()
                 self.assertEqual(error.exception.code, 2)
                 self.assertIn("--tasks", stderr.getvalue())
+
+    def test_directory_input_queues_only_files(self):
+        recording = Path(self.argv[-1])
+        output = recording.parent / "transcripts"
+        output.mkdir()
+        with patch.object(
+            sys, "argv", ["vosk-transcriber", "--input", str(recording.parent),
+                          "--output", str(output), "--server", "ws://localhost:2700"]
+        ), patch.object(Transcriber, "process_task_list") as process:
+            main()
+            process.assert_called_once_with([(recording, output / "recording.txt")])
