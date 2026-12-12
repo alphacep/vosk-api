@@ -105,7 +105,7 @@ class Transcriber:
                 if part["text"] != "":
                     monologues["text"] += [part["text"]]
             for _, res in enumerate(result):
-                if not "result" in res:
+                if not res.get("result"):
                     continue
                 monologue = { "speaker": {"id": "unknown", "name": None}, "start": 0, "end": 0, "terms": []}
                 monologue["start"] = res["result"][0]["start"]
