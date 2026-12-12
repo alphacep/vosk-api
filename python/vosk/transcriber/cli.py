@@ -88,7 +88,8 @@ def main():
     if Path(args.input).is_dir():
         task_list = [(Path(args.input, fn),
             Path(args.output,
-            Path(fn).stem).with_suffix("." + args.output_type)) for fn in os.listdir(args.input)]
+            Path(fn).stem).with_suffix("." + args.output_type)) for fn in os.listdir(args.input)
+            if Path(args.input, fn).is_file()]
     elif Path(args.input).is_file():
         if args.output == "":
             task_list = [(Path(args.input), args.output)]
