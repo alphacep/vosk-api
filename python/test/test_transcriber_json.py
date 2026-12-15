@@ -23,3 +23,11 @@ class TranscriberJsonTest(unittest.TestCase):
         monologue = output["monologues"][0]
         self.assertEqual((monologue["start"], monologue["end"]), (1.0, 1.5))
         self.assertEqual(monologue["terms"][0]["text"], "hello")
+
+    def test_text_without_result_is_preserved(self):
+        transcriber = Transcriber(Namespace(server="ws://localhost:2700", output_type="json"))
+
+        output = json.loads(transcriber.format_result([{"text": "hello"}]))
+
+        self.assertEqual(output["text"], ["hello"])
+        self.assertEqual(output["monologues"], [])
