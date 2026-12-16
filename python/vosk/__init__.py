@@ -49,11 +49,9 @@ def list_languages():
 
 class Model:
     def __init__(self, model_path=None, model_name=None, lang=None):
-        if model_path is not None:
-            self._handle = _c.vosk_model_new(model_path.encode("utf-8"))
-        else:
+        if model_path is None:
             model_path = self.get_model_path(model_name, lang)
-            self._handle = _c.vosk_model_new(model_path.encode("utf-8"))
+        self._handle = _c.vosk_model_new(os.fsdecode(model_path).encode("utf-8"))
         if self._handle == _ffi.NULL:
             raise Exception("Failed to create a model")
 
@@ -132,7 +130,7 @@ class Model:
 class SpkModel:
 
     def __init__(self, model_path):
-        self._handle = _c.vosk_spk_model_new(model_path.encode("utf-8"))
+        self._handle = _c.vosk_spk_model_new(os.fsdecode(model_path).encode("utf-8"))
 
         if self._handle == _ffi.NULL:
             raise Exception("Failed to create a speaker model")
@@ -251,7 +249,7 @@ def GpuThreadInit():
 class BatchModel:
 
     def __init__(self, model_path, *args):
-        self._handle = _c.vosk_batch_model_new(model_path.encode('utf-8'))
+        self._handle = _c.vosk_batch_model_new(os.fsdecode(model_path).encode('utf-8'))
 
         if self._handle == _ffi.NULL:
             raise Exception("Failed to create a model")
