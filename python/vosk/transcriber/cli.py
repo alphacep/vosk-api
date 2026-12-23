@@ -83,6 +83,12 @@ def main():
             "please specify an existing file/directory")
         sys.exit(1)
 
+    if Path(args.input).is_dir() and args.output:
+        try:
+            Path(args.output).mkdir(parents=True, exist_ok=True)
+        except OSError as error:
+            parser.error(f"Cannot create --output directory: {error}")
+
     transcriber = Transcriber(args)
 
     if Path(args.input).is_dir():

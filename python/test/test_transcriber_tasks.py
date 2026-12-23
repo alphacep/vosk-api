@@ -63,3 +63,26 @@ class TranscriberTasksTest(unittest.TestCase):
         ), patch.object(Transcriber, "process_task_list") as process:
             main()
             process.assert_called_once_with([(recording, output / "recording.txt")])
+
+    def test_directory_input_creates_nested_output_directory(self):
+        recording = Path(self.argv[-1])
+        output = recording.parent / "transcripts" / "new"
+        with patch.object(
+            sys, "argv", ["vosk-transcriber", "--input", str(recording.parent),
+                          "--output", str(output), "--server", "ws://localhost:2700"]
+        ), patch.object(Transcriber, "process_task_list") as process:
+            process.side_effect = lambda tasks: self.assertTrue(output.is_dir())
+            main()
+            process.assert_called_once_with([(recording, output / "recording.txt")])
+
+    def test_directory_input_rejects_file_as_output_directory(self):
+        recording = Path(self.argv[-1])
+        with patch.object(
+            sys, "argv", ["vosk-transcriber", "--input", str(recording.parent),
+                          "--output", str(recording), "--server", "ws://localhost:2700"]
+        ), patch.object(Transcriber, "process_task_list") as process, redirect_stderr(StringIO()) as stderr:
+            with self.assertRaises(SystemExit) as error:
+                main()
+            self.assertEqual(error.exception.code, 2)
+            self.assertIn("--output", stderr.getvalue())
+            process.assert_not_called()
