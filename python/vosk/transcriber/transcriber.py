@@ -115,15 +115,24 @@ class Transcriber:
             processed_result = json.dumps(monologues)
         return processed_result
 
+    def _add_clip_options(self, cmd):
+        # Insert output options before the final "-" so non-seekable inputs work too.
+        if getattr(self.args, "time_off", None) is not None:
+            cmd[-1:-1] = ["-ss", f"{self.args.time_off:.6f}"]
+        if getattr(self.args, "duration", None) is not None:
+            cmd[-1:-1] = ["-t", f"{self.args.duration:.6f}"]
+
     def resample_ffmpeg(self, infile):
         cmd = shlex.split("ffmpeg -nostdin -loglevel quiet "
                 "-i \'{}\' -ar {} -ac 1 -f s16le -".format(str(infile), SAMPLE_RATE))
+        self._add_clip_options(cmd)
         stream = subprocess.Popen(cmd, stdout=subprocess.PIPE)
         return stream
 
     async def resample_ffmpeg_async(self, infile):
         cmd = shlex.split("ffmpeg -nostdin -loglevel quiet "
                 "-i {} -ar {} -ac 1 -f s16le -".format(shlex.quote(str(infile)), SAMPLE_RATE))
+        self._add_clip_options(cmd)
         return await asyncio.create_subprocess_exec(*cmd, stdout=subprocess.PIPE)
 
     async def server_worker(self):

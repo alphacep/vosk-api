@@ -8,7 +8,10 @@ import os
 import requests
 from pathlib import Path
 from vosk import list_models, list_languages, MODEL_LIST_URL
-from vosk.transcriber.transcriber import Transcriber
+from vosk.transcriber.transcriber import SAMPLE_RATE, Transcriber
+
+# FFmpeg stores time options as signed 64-bit microseconds.
+MAX_SECONDS = (2**63 - 1) / 1_000_000
 
 parser = argparse.ArgumentParser(
         description = "Transcribe audio file and save result in selected format")
@@ -34,6 +37,12 @@ parser.add_argument(
         "--input", "-i", type=str,
         help="audiofile")
 parser.add_argument(
+        "--time_off", "--time-off", "-ss", type=float,
+        help="start offset in seconds for each input (timestamps are relative to the clip)")
+parser.add_argument(
+        "--duration", "-d", type=float,
+        help="maximum number of seconds to transcribe from each input")
+parser.add_argument(
         "--output", "-o", default="", type=str,
         help="optional output filename path")
 parser.add_argument(
@@ -51,6 +60,10 @@ def main():
     args = parser.parse_args()
     if args.tasks is not None and args.tasks < 1:
         parser.error("--tasks must be a positive integer")
+    if args.time_off is not None and not 0 <= args.time_off <= MAX_SECONDS:
+        parser.error("--time_off must be non-negative and within FFmpeg's time range")
+    if args.duration is not None and not 1 / SAMPLE_RATE <= args.duration <= MAX_SECONDS:
+        parser.error("--duration must cover at least one sample and fit FFmpeg's time range")
     log_level = args.log_level.upper()
     logging.getLogger().setLevel(log_level)
 
